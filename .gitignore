@@ -1,0 +1,11 @@
+/.deps/
+/out/
+/build/
+/dist/
+node_modules/
+mobile/dist/
+/service/vibescreen.exe
+/service/vibescreen
+*.pdb
+deploy/.env
+/service/internal/winbrand/icon_windows_amd64.syso

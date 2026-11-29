@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ff9ff3" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="VibeScreen" />
+    <meta id="app-worker" name="vibescreen-worker" content="__APP_WORKER__" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <title>VibeScreen · 手机远控</title>
+  </head>
+  <body>
+    <main class="shell" id="shell">
+      <header class="header">
+        <div class="brand"><span class="brand-mark" aria-hidden="true"></span>VibeScreen</div>
+        <button id="settings-button" class="icon" type="button" aria-haspopup="dialog" aria-controls="settings-dialog">设置</button>
+      </header>
+
+      <section id="landing" class="landing" aria-labelledby="landing-heading">
+        <div class="landing-poster print-field" aria-hidden="true"><div class="print-art"></div></div>
+        <div class="landing-content">
+          <div class="status-line" id="landing-status" aria-live="polite">正在读取配对记录</div>
+          <h1 id="landing-heading">连接你的电脑</h1>
+          <p id="landing-message">准备手机远控。</p>
+          <details id="pair-verification" hidden>
+            <summary>查看手机校验码</summary>
+            <code id="pair-code" aria-live="polite"></code>
+          </details>
+          <form id="pair-form" hidden>
+            <label for="pair-name">手机名称</label>
+            <input id="pair-name" value="我的手机" maxlength="40" required autocomplete="off" />
+            <button class="primary" type="submit">发送配对请求</button>
+          </form>
+          <button id="connect-button" class="primary" type="button" hidden>连接</button>
+          <button id="cancel-button" class="secondary" type="button" hidden>取消</button>
+          <button id="pair-link-button" class="secondary" type="button" hidden>粘贴配对链接</button>
+          <p id="install-help" class="small" hidden>常从 iPhone 主屏幕使用时，请在 Safari 的分享菜单中添加到主屏幕，再从那个入口完成配对。</p>
+        </div>
+      </section>
+
+      <section id="console" class="console" aria-label="电脑远控" hidden>
+        <header class="console-header">
+          <div class="window-label">
+            <div class="status-line" id="session-status" aria-live="polite">正在连接</div>
+            <h1 id="window-title">电脑窗口</h1>
+          </div>
+          <div class="console-header-actions">
+            <button id="window-button" class="ghost" type="button">窗口</button>
+            <button id="fullscreen-button" class="secondary icon icon-full" type="button">全屏</button>
+          </div>
+        </header>
+        <div id="screen" class="screen" aria-label="电脑窗口画面">
+          <div id="crop" class="screen-crop">
+            <video id="video" autoplay playsinline muted disablepictureinpicture></video>
+            <span id="cursor" class="cursor" hidden aria-hidden="true"></span>
+          </div>
+          <div class="screen-cover" id="screen-cover" aria-live="polite"><span id="screen-message">等待电脑画面</span></div>
+          <span id="latency-label" class="latency-label"><span id="network-latency" title="当前 WebRTC 连接的网络往返时间">网络往返 · 待测</span><span id="input-status" hidden></span><span id="scroll-latency" title="最近一次采样中，从滚轮手势开始移动到电脑指针附近显示变化的时间" hidden></span></span>
+        </div>
+        <div id="mouse-dock" class="mouse-dock" role="group" aria-label="鼠标操作" hidden>
+          <button id="mouse-lock" type="button" aria-label="左键锁扣" aria-pressed="false">锁扣</button>
+          <button id="mouse-left" type="button" aria-pressed="false">左键</button>
+          <button id="mouse-right" type="button">右键</button>
+          <button id="mouse-wheel" type="button" aria-label="滚轮，轻点中键">滚轮</button>
+        </div>
+        <div id="fullscreen-actions" class="fullscreen-actions" aria-label="全屏操作" hidden>
+          <button id="fullscreen-view-button" class="secondary" type="button">看全</button>
+          <button id="fullscreen-tools-button" class="secondary" type="button" aria-expanded="false" aria-controls="console-tools">工具</button>
+          <button id="fullscreen-exit-button" class="secondary" type="button">退出全屏</button>
+        </div>
+        <div class="soft-message" id="command-message" role="status" hidden></div>
+        <div id="console-tools" class="console-tools">
+          <button id="fullscreen-windows-button" class="secondary" type="button" hidden>窗口</button>
+          <div class="console-actions">
+            <div class="action-row" id="remote-actions">
+              <button id="switch-button" class="secondary" type="button">切到浏览器</button>
+              <button id="back-button" class="secondary" type="button" hidden>网页后退</button>
+              <button id="refresh-button" class="secondary" type="button" hidden>刷新</button>
+              <button id="resume-button" class="primary" type="button" hidden>恢复窗口</button>
+              <button id="foreground-button" class="secondary" type="button" hidden>预览前台窗口</button>
+              <button id="unlock-button" class="secondary" type="button" aria-pressed="false">锁定触控</button>
+            </div>
+            <div class="action-row">
+              <button id="keyboard-button" class="secondary" type="button">键盘</button>
+              <button id="copy-button" class="secondary" type="button">复制</button>
+              <button id="paste-button" class="secondary" type="button">粘贴</button>
+              <button id="clipboard-retry" class="primary" type="button" hidden>复制到手机</button>
+              <button id="drag-button" class="secondary" type="button" aria-pressed="false" hidden>按住左键</button>
+              <button id="double-button" class="secondary" type="button" hidden>双击</button>
+              <button id="fit-button" class="secondary" type="button">看全</button>
+              <button class="ghost" data-gesture-guide aria-haspopup="dialog" type="button">手势说明</button>
+            </div>
+            <div id="keyboard" class="keyboard" hidden>
+              <label for="keyboard-input">短文字</label>
+              <input id="keyboard-input" type="text" placeholder="输入到电脑当前焦点" autocomplete="off" autocapitalize="off" enterkeyhint="done" />
+              <div class="action-row">
+                <button id="send-text" class="primary" type="button">发送文字</button>
+                <button id="key-backspace" class="secondary" type="button">退格</button>
+                <button id="key-escape" class="secondary" type="button">Esc</button>
+                <button id="key-enter" class="secondary" type="button">远端回车</button>
+              </div>
+            </div>
+          </div>
+          <footer class="console-footer">
+            <span id="route-label"></span>
+            <button id="end-button" class="ghost" type="button">结束本次控制</button>
+          </footer>
+        </div>
+      </section>
+
+      <dialog id="windows-dialog" aria-labelledby="windows-heading">
+        <header><h2 id="windows-heading">选择电脑窗口</h2><button class="ghost" data-close type="button">关闭</button></header>
+        <div id="window-list" class="window-list"></div>
+        <div class="action-row">
+          <button class="secondary" data-launch="codex" type="button">打开 Codex</button>
+          <button class="secondary" data-launch="chrome" type="button">打开 Chrome</button>
+          <button class="secondary" data-launch="edge" type="button">打开 Edge</button>
+          <button class="ghost" id="window-refresh" type="button">更新列表</button>
+        </div>
+      </dialog>
+
+      <dialog id="settings-dialog" aria-labelledby="settings-heading">
+        <header><h2 id="settings-heading">手机设置</h2><button class="ghost" data-close type="button">关闭</button></header>
+        <button class="ghost" data-gesture-guide aria-haspopup="dialog" type="button">手势说明</button>
+        <div class="settings-row"><label for="trackpad">使用触控板</label><input id="trackpad" type="checkbox" /></div>
+        <div class="settings-row">
+          <label for="scroll-speed">上下滚动速度</label>
+          <select id="scroll-speed">
+            <option value="1">1×</option><option value="2" selected>2×</option>
+            <option value="3">3×</option><option value="4">4×</option>
+          </select>
+        </div>
+        <div class="settings-row"><label for="wake-lock">观看时保持亮屏</label><input id="wake-lock" type="checkbox" /></div>
+        <div class="settings-row"><label for="low-bandwidth">省流量模式</label><input id="low-bandwidth" type="checkbox" /></div>
+        <p id="settings-status" class="small" role="status"></p>
+        <button id="forget-button" class="secondary danger" type="button" hidden>清除这台手机的配对</button>
+        <div id="forget-confirm" class="soft-message" hidden>
+          <p>下次连接需在电脑上重新配对。电脑端的授权可在 Windows 托盘里移除。</p>
+          <button id="forget-confirm-button" class="secondary danger" type="button">确认清除</button>
+        </div>
+      </dialog>
+
+      <dialog id="gesture-dialog" aria-labelledby="gesture-heading">
+        <header><h2 id="gesture-heading">手势说明</h2><button class="ghost" data-close type="button" autofocus>关闭</button></header>
+        <div id="gesture-body" class="gesture-body" tabindex="0" role="region" aria-labelledby="gesture-heading">
+          <h3>指针与鼠标键</h3>
+          <dl>
+            <dt>瞄准</dt><dd>轻点或滑到目标后抬手，指针停在终点。点底栏左键或右键执行操作，连点左键两下即可双击。</dd>
+            <dt>滚轮与中键</dt><dd>先把指针放进要滚动的区域，再拨右下角滚轮。向下拨看下方，向右拨看右侧。轻点滚轮是中键。</dd>
+            <dt>双手拖动</dt><dd>一指按住左键，另一指在画面上滑。按键的手指滑出按钮仍算按住，抬手放下。</dd>
+            <dt>单手拖选</dt><dd>点锁扣按住左键，再滑动画面。可以抬手换位置、拨轮或用双指调整视野。到终点再点锁扣松开。</dd>
+            <dt>切后台或断线</dt><dd>电脑会松开左键。重新连接后，按住左键或打开锁扣才能继续拖动。</dd>
+          </dl>
+          <p>「上下滚动速度」可在设置里调整，默认 2×。</p>
+          <h3>触控板</h3>
+          <p>在「设置」打开「使用触控板」。单指滑动会移动光标，关掉即可恢复直接触控。</p>
+          <dl>
+            <dt>轻点或长按</dt><dd>在光标处单击左键或右键。</dd>
+            <dt>双击</dt><dd>把光标移到目标，点工具里的「双击」。</dd>
+            <dt>拖动</dt><dd>点<span>「按住左键」</span>，单指移动光标，再点<span>「松开左键」</span>放下。</dd>
+          </dl>
+          <h3>调整手机视野</h3>
+          <dl>
+            <dt>双指张合</dt><dd>张开放大，捏合缩小。</dd>
+            <dt>双指同向滑</dt><dd>两根手指都从画面里按下即可移动视野。全部抬起后，再用单指操作。</dd>
+            <dt>锁定触控</dt><dd>点<span>「锁定触控」</span>后，单指也能移动视野。点<span>「解锁触控」</span>继续操作电脑。</dd>
+          </dl>
+        </div>
+      </dialog>
+
+      <dialog id="pair-dialog" aria-labelledby="pair-heading">
+        <header><h2 id="pair-heading">导入配对链接</h2><button class="ghost" data-close type="button">关闭</button></header>
+        <form id="pair-link-form">
+          <label for="pair-link">电脑生成的配对链接</label>
+          <input id="pair-link" type="url" required autocomplete="off" spellcheck="false" autocapitalize="off" />
+          <p class="small" id="pair-link-error" role="status"></p>
+          <button class="primary" type="submit">继续配对</button>
+        </form>
+      </dialog>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

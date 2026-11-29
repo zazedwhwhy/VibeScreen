@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 242" fill="none">
+  <defs>
+    <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#000"/>
+    </pattern>
+    <pattern id="stripes" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <path d="M0 0v9" stroke="#000" stroke-width="4"/>
+    </pattern>
+  </defs>
+  <circle cx="300" cy="86" r="65" fill="#feca57" stroke="#000" stroke-width="4"/>
+  <path d="M217 43h69v35h-69z" fill="url(#dots)"/>
+  <g transform="rotate(-7 180 128)" stroke="#000" stroke-width="4" stroke-linejoin="round">
+    <path d="M91 62h186v124H91zM166 186h38l7 18h-53zM143 204h82v7h-82z" fill="#000" transform="translate(5 5)"/>
+    <path d="M161 180h38l7 18h-53z" fill="#48dbfb"/>
+    <path d="M140 197h82v9h-82z" fill="#fdf6e3"/>
+    <path d="M86 56h186v124H86z" fill="#fdf6e3"/>
+    <path d="M97 67h164v93H97z" fill="#48dbfb"/>
+    <path d="M97 134l49-46 18 25 25-11 48 58H97z" fill="#5f27cd"/>
+    <path d="M98 152l50-28 21 19 21-8 33 25H98z" fill="url(#stripes)" stroke="none"/>
+    <circle cx="228" cy="92" r="13" fill="#feca57"/>
+    <path d="M96 169h24m4 0h6" stroke-width="3"/>
+    <circle cx="259" cy="169" r="3" fill="#1dd1a1" stroke-width="2"/>
+  </g>
+  <g transform="rotate(10 283 158)" stroke="#000" stroke-width="4" stroke-linejoin="round">
+    <rect x="256" y="101" width="59" height="112" rx="8" fill="#000"/>
+    <rect x="250" y="96" width="59" height="112" rx="8" fill="#fdf6e3"/>
+    <path d="M256 111h47v78h-47z" fill="#ff9ff3"/>
+    <path d="m260 157 10-13 7 8 10-18 12 8" stroke-width="5"/>
+    <path d="M273 104h14m-13 94h12" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <path d="m76 157 12 30-12-5-6 11-5-3 5-11-11-2z" fill="#feca57" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+  <path d="m310 44 10-8 10 8 10-8 10 8" stroke="#000" stroke-width="5"/>
+  <circle cx="63" cy="125" r="4" fill="#000"/>
+  <path d="M321 190h36v17h-36z" fill="url(#dots)"/>
+</svg>

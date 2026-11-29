@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>VibeScreen · 电脑控制台</title>
+    <link rel="icon" href="/design/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/print.css" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <strong class="brand"><span class="brand-mark" aria-hidden="true"></span>VibeScreen</strong>
+        <div class="host">Windows 主机 <span id="version"></span></div>
+      </div>
+    </header>
+    <main>
+      <nav aria-label="电脑控制台">
+        <button class="icon icon-desktop" data-tab="home" aria-current="page">远控概览</button>
+        <button class="icon icon-settings" data-tab="settings">连接配置</button>
+        <button class="icon icon-mobile" data-tab="devices">已配对设备</button>
+      </nav>
+      <article>
+        <div id="notice" role="status" hidden></div>
+        <div id="storage-problem" role="alert" hidden>
+          <p id="storage-message"></p>
+          <button id="retry-save">重试保存</button>
+        </div>
+        <section id="home">
+          <h1>远控概览</h1>
+          <div class="overview">
+            <div class="access print-field">
+              <div class="print-art" aria-hidden="true"></div>
+              <div class="access-copy">
+                <small>访问模式</small>
+                <h2 id="mode">读取中…</h2>
+                <p id="network"></p>
+              </div>
+              <div class="actions">
+                <button data-mode="lan">仅局域网</button
+                ><button data-mode="open">开放远控</button
+                ><button data-mode="paused">暂停</button>
+              </div>
+            </div>
+            <div class="pair-panel">
+              <span class="pair-symbol icon icon-mobile" aria-hidden="true"></span>
+              <h2>连接手机</h2>
+              <p>用 iPhone 扫码，在常用的手机入口完成配对。</p>
+              <button id="invite" class="accent">显示配对码</button>
+              <div id="inviteBox" hidden>
+                <img
+                  id="qr"
+                  width="230"
+                  height="230"
+                  alt="手机一次性配对二维码"
+                /><input id="link" readonly aria-label="配对链接" /><button
+                  id="copyLink"
+                >
+                  复制链接
+                </button>
+                <p id="expiry"></p>
+              </div>
+              <div id="requests"></div>
+            </div>
+          </div>
+          <div class="utility-actions"><button id="logs">导出最近 7 天的连接日志</button></div>
+        </section>
+        <section id="settings" hidden>
+          <h1>连接配置</h1>
+          <form id="config">
+            <fieldset>
+              <legend>局域网与手机入口</legend>
+              <label
+                >手机 HTTPS 入口<input
+                  id="origin"
+                  type="url"
+                  placeholder="https://remote.example.com" /></label
+              ><label
+                >本地监听地址<input id="listen" placeholder=":443" /></label
+              ><label
+                >证书文件 · PEM<input
+                  id="cert"
+                  placeholder="C:\VibeScreen\fullchain.pem" /></label
+              ><label
+                >证书私钥文件 · PEM<input
+                  id="keyFile"
+                  placeholder="C:\VibeScreen\privkey.pem"
+              /></label>
+            </fieldset>
+            <fieldset>
+              <legend>公网服务器</legend>
+              <p>可稍后填写。仅局域网模式使用上面的入口与证书。</p>
+              <label
+                >公网信令地址<input
+                  id="publicSignal"
+                  placeholder="wss://signal.example.com/ws" /></label
+              ><label
+                >主机登记密钥<input
+                  id="relayToken"
+                  type="password"
+                  autocomplete="off" /></label
+              ><label
+                >STUN / TURN 地址，每行一项<textarea
+                  id="turnURLs"
+                  rows="3"
+                  placeholder="turn:relay.example.com:3478?transport=udp"
+                ></textarea></label
+              ><label
+                >TURN 共享密钥<input
+                  id="turnSecret"
+                  type="password"
+                  autocomplete="off"
+              /></label>
+            </fieldset>
+            <fieldset>
+              <legend>主机偏好</legend>
+              <div class="checks">
+                <label
+                  ><input type="checkbox" name="app" value="codex" />
+                  Codex</label
+                ><label
+                  ><input type="checkbox" name="app" value="chrome" />
+                  Chrome</label
+                ><label
+                  ><input type="checkbox" name="app" value="edge" /> Edge</label
+                ><label
+                  ><input type="checkbox" name="app" value="other" />
+                  其他普通程序窗口</label
+                >
+              </div>
+              <p>勾选后，已配对手机可查看并操作当前用户打开的其他普通程序窗口，包括 Codex 启动的程序。</p>
+              <label class="inline"
+                ><input id="keepAwake" type="checkbox" />
+                插电且开放远控时保持唤醒</label
+              >
+            </fieldset>
+            <button class="accent" type="submit">保存配置</button>
+          </form>
+        </section>
+        <section id="devices" hidden>
+          <h1>已配对设备</h1>
+          <div id="devicesList"></div>
+        </section>
+      </article>
+    </main>
+  </body>
+</html>
